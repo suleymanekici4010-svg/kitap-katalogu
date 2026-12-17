@@ -23,6 +23,14 @@
           <span class="stat-label">Ortalama Puan</span>
           <strong id="avg-rating" class="stat-value">0.0</strong>
         </div>
+        <div class="stat-card">
+          <span class="stat-label">Favoriler</span>
+          <strong id="fav-count" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Okunanlar</span>
+          <strong id="read-count" class="stat-value">0</strong>
+        </div>
       </div>
     </div>
   </header>
@@ -60,8 +68,16 @@
           </select>
         </div>
 
+        <button type="button" id="favorites-toggle-btn" class="btn-secondary" aria-pressed="false">
+          ♡ Sadece Favoriler
+        </button>
+
         <button type="button" id="reset-filters-btn" class="btn-secondary">
           Sıfırla
+        </button>
+
+        <button type="button" id="open-add-modal-btn" class="btn-primary">
+          + Yeni Kitap Ekle
         </button>
       </div>
     </section>
@@ -88,6 +104,76 @@
       <p>Kitap Kataloğu &copy; 2026</p>
     </div>
   </footer>
+
+  <!-- Kitap Detay Modalı -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="detail-modal-category" class="category-tag"></span>
+        <button type="button" class="modal-close" data-close-modal="detail-modal" aria-label="Kapat">&times;</button>
+      </div>
+      <h3 id="detail-modal-title" class="modal-title"></h3>
+      <p id="detail-modal-author" class="modal-author"></p>
+      <div class="modal-meta-row">
+        <span id="detail-modal-rating" class="rating-badge"></span>
+        <span id="detail-modal-year" class="meta-chip"></span>
+        <span id="detail-modal-pages" class="meta-chip"></span>
+      </div>
+      <p id="detail-modal-summary" class="modal-summary"></p>
+      <div class="modal-actions">
+        <button type="button" id="detail-fav-btn" class="btn-secondary"></button>
+        <button type="button" id="detail-read-btn" class="btn-primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yeni Kitap Ekleme Modalı -->
+  <div id="add-book-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="add-modal-title" class="modal-title">Yeni Kitap Ekle</h3>
+        <button type="button" class="modal-close" data-close-modal="add-book-modal" aria-label="Kapat">&times;</button>
+      </div>
+      <form id="add-book-form" class="book-form">
+        <div class="form-row">
+          <label for="new-title">Kitap Adı *</label>
+          <input type="text" id="new-title" required maxlength="100" placeholder="Örn: Tutunamayanlar" />
+        </div>
+        <div class="form-row">
+          <label for="new-author">Yazar *</label>
+          <input type="text" id="new-author" required maxlength="80" placeholder="Örn: Oğuz Atay" />
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="new-category">Kategori *</label>
+            <input type="text" id="new-category" required maxlength="40" placeholder="Örn: Türk Edebiyatı" />
+          </div>
+          <div class="form-row">
+            <label for="new-year">Yayın Yılı *</label>
+            <input type="number" id="new-year" required min="1400" max="2026" value="2024" />
+          </div>
+          <div class="form-row">
+            <label for="new-pages">Sayfa Sayısı *</label>
+            <input type="number" id="new-pages" required min="1" max="5000" value="250" />
+          </div>
+          <div class="form-row">
+            <label for="new-rating">Puan (1-5) *</label>
+            <input type="number" id="new-rating" required min="1" max="5" step="0.1" value="4.5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="new-summary">Kısa Özet *</label>
+          <textarea id="new-summary" rows="3" required maxlength="300" placeholder="Kitap hakkında kısa bir açıklama yazın..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="add-book-modal">İptal</button>
+          <button type="submit" class="btn-primary">Kataloğa Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>
