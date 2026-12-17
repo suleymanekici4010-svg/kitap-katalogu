@@ -101,15 +101,65 @@ const books = [
   }
 ];
 
+const STORAGE_KEYS = {
+  favorites: "kitapKatalogu_favorites",
+  read: "kitapKatalogu_read",
+  customBooks: "kitapKatalogu_customBooks"
+};
+
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Depolama erişimi kısıtlıysa sessizce yoksay
+  }
+}
+
+const catalogBooks = [...books, ...loadJson(STORAGE_KEYS.customBooks, [])];
+
 const state = {
   searchQuery: "",
   selectedCategory: "all",
-  sortBy: "default"
+  sortBy: "default",
+  onlyFavorites: false,
+  favorites: new Set(loadJson(STORAGE_KEYS.favorites, [])),
+  readBooks: new Set(loadJson(STORAGE_KEYS.read, [])),
+  activeDetailId: null
 };
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = String(text);
+  return div.innerHTML;
+}
+
+function showToast(message) {
+  const container = document.getElementById("toast-container");
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.remove();
+  }, 2600);
+}
 
 function populateCategories() {
   const categorySelect = document.getElementById("category-filter");
-  const categories = [...new Set(books.map((book) => book.category))].sort((a, b) =>
+  const currentValue = categorySelect.value;
+  categorySelect.innerHTML = '<option value="all">Tüm Kategoriler</option>';
+
+  const categories = [...new Set(catalogBooks.map((book) => book.category))].sort((a, b) =>
     a.localeCompare(b, "tr-TR")
   );
 
@@ -119,12 +169,20 @@ function populateCategories() {
     option.textContent = category;
     categorySelect.appendChild(option);
   });
+
+  if (categories.includes(currentValue)) {
+    categorySelect.value = currentValue;
+  }
 }
 
 function getFilteredAndSortedBooks() {
   const query = state.searchQuery.trim().toLocaleLowerCase("tr-TR");
 
-  const filtered = books.filter((book) => {
+  const filtered = catalogBooks.filter((book) => {
+    if (state.onlyFavorites && !state.favorites.has(book.id)) {
+      return false;
+    }
+
     const matchesCategory =
       state.selectedCategory === "all" || book.category === state.selectedCategory;
 
@@ -166,13 +224,12 @@ function getFilteredAndSortedBooks() {
 }
 
 function renderStats(list) {
-  const totalCountEl = document.getElementById("total-count");
+  document.getElementById("total-count").textContent = catalogBooks.length;
+  document.getElementById("visible-count").textContent = `${list.length} kitap gösteriliyor`;
+  document.getElementById("fav-count").textContent = state.favorites.size;
+  document.getElementById("read-count").textContent = state.readBooks.size;
+
   const avgRatingEl = document.getElementById("avg-rating");
-  const visibleCountEl = document.getElementById("visible-count");
-
-  totalCountEl.textContent = books.length;
-  visibleCountEl.textContent = `${list.length} kitap gösteriliyor`;
-
   if (list.length === 0) {
     avgRatingEl.textContent = "0.0";
     return;
@@ -182,23 +239,78 @@ function renderStats(list) {
   avgRatingEl.textContent = (totalRating / list.length).toFixed(1);
 }
 
+function toggleFavorite(bookId) {
+  const book = catalogBooks.find((item) => item.id === bookId);
+  if (!book) return;
+
+  if (state.favorites.has(bookId)) {
+    state.favorites.delete(bookId);
+    showToast(`"${book.title}" favorilerden çıkarıldı.`);
+  } else {
+    state.favorites.add(bookId);
+    showToast(`"${book.title}" favorilere eklendi.`);
+  }
+
+  saveJson(STORAGE_KEYS.favorites, [...state.favorites]);
+  renderBooks();
+  if (state.activeDetailId === bookId) {
+    openDetailModal(bookId);
+  }
+}
+
+function toggleReadStatus(bookId) {
+  const book = catalogBooks.find((item) => item.id === bookId);
+  if (!book) return;
+
+  if (state.readBooks.has(bookId)) {
+    state.readBooks.delete(bookId);
+    showToast(`"${book.title}" okunacak olarak işaretlendi.`);
+  } else {
+    state.readBooks.add(bookId);
+    showToast(`"${book.title}" okundu olarak işaretlendi.`);
+  }
+
+  saveJson(STORAGE_KEYS.read, [...state.readBooks]);
+  renderBooks();
+  if (state.activeDetailId === bookId) {
+    openDetailModal(bookId);
+  }
+}
+
 function createBookCard(book) {
   const card = document.createElement("article");
   card.className = "book-card";
 
+  const isFav = state.favorites.has(book.id);
+  const isRead = state.readBooks.has(book.id);
+
   card.innerHTML = `
     <div class="card-top">
-      <span class="category-tag">${book.category}</span>
-      <span class="rating-badge">★ ${book.rating.toFixed(1)}</span>
+      <span class="category-tag">${escapeHtml(book.category)}</span>
+      <div class="card-badges">
+        ${isRead ? '<span class="read-pill">✓ Okundu</span>' : ""}
+        <span class="rating-badge">★ ${book.rating.toFixed(1)}</span>
+      </div>
     </div>
     <div>
-      <h3 class="book-title">${book.title}</h3>
-      <p class="book-author">${book.author}</p>
+      <h3 class="book-title">${escapeHtml(book.title)}</h3>
+      <p class="book-author">${escapeHtml(book.author)}</p>
     </div>
-    <p class="book-summary">${book.summary}</p>
+    <p class="book-summary">${escapeHtml(book.summary)}</p>
     <div class="card-meta">
       <span>Yayın: ${book.year}</span>
       <span>${book.pages} sayfa</span>
+    </div>
+    <div class="card-actions">
+      <button type="button" class="action-btn ${isFav ? "is-favorite" : ""}" data-action="fav" data-id="${book.id}">
+        ${isFav ? "♥ Favoride" : "♡ Favori"}
+      </button>
+      <button type="button" class="action-btn ${isRead ? "is-read" : ""}" data-action="read" data-id="${book.id}">
+        ${isRead ? "✓ Okundu" : "Okudum"}
+      </button>
+      <button type="button" class="action-btn" data-action="detail" data-id="${book.id}">
+        İncele
+      </button>
     </div>
   `;
 
@@ -219,14 +331,85 @@ function renderBooks() {
   renderStats(list);
 }
 
+function openModal(modalId) {
+  document.getElementById(modalId).classList.remove("hidden");
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.add("hidden");
+  if (modalId === "detail-modal") {
+    state.activeDetailId = null;
+  }
+}
+
+function openDetailModal(bookId) {
+  const book = catalogBooks.find((item) => item.id === bookId);
+  if (!book) return;
+
+  state.activeDetailId = bookId;
+  const isFav = state.favorites.has(bookId);
+  const isRead = state.readBooks.has(bookId);
+
+  document.getElementById("detail-modal-category").textContent = book.category;
+  document.getElementById("detail-modal-title").textContent = book.title;
+  document.getElementById("detail-modal-author").textContent = book.author;
+  document.getElementById("detail-modal-rating").textContent = `★ ${book.rating.toFixed(1)}`;
+  document.getElementById("detail-modal-year").textContent = `Yayın: ${book.year}`;
+  document.getElementById("detail-modal-pages").textContent = `${book.pages} sayfa`;
+  document.getElementById("detail-modal-summary").textContent = book.summary;
+
+  const favBtn = document.getElementById("detail-fav-btn");
+  favBtn.textContent = isFav ? "♥ Favorilerden Çıkar" : "♡ Favorilere Ekle";
+
+  const readBtn = document.getElementById("detail-read-btn");
+  readBtn.textContent = isRead ? "✓ Okundu İşaretini Kaldır" : "Okundu Olarak İşaretle";
+
+  openModal("detail-modal");
+}
+
+function handleAddBookSubmit(event) {
+  event.preventDefault();
+
+  const title = document.getElementById("new-title").value.trim();
+  const author = document.getElementById("new-author").value.trim();
+  const category = document.getElementById("new-category").value.trim();
+  const year = Number(document.getElementById("new-year").value);
+  const pages = Number(document.getElementById("new-pages").value);
+  const rating = Number(document.getElementById("new-rating").value);
+  const summary = document.getElementById("new-summary").value.trim();
+
+  if (!title || !author || !category || !summary) {
+    return;
+  }
+
+  const nextId = catalogBooks.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+  const newBook = { id: nextId, title, author, category, year, pages, rating, summary };
+
+  catalogBooks.unshift(newBook);
+  const savedCustom = loadJson(STORAGE_KEYS.customBooks, []);
+  savedCustom.unshift(newBook);
+  saveJson(STORAGE_KEYS.customBooks, savedCustom);
+
+  populateCategories();
+  renderBooks();
+  event.target.reset();
+  closeModal("add-book-modal");
+  showToast(`"${newBook.title}" kataloğa eklendi.`);
+}
+
 function resetFilters() {
   state.searchQuery = "";
   state.selectedCategory = "all";
   state.sortBy = "default";
+  state.onlyFavorites = false;
 
   document.getElementById("search-input").value = "";
   document.getElementById("category-filter").value = "all";
   document.getElementById("sort-select").value = "default";
+
+  const favToggleBtn = document.getElementById("favorites-toggle-btn");
+  favToggleBtn.classList.remove("is-active");
+  favToggleBtn.setAttribute("aria-pressed", "false");
 
   renderBooks();
 }
@@ -248,6 +431,51 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("sort-select").addEventListener("change", (event) => {
     state.sortBy = event.target.value;
     renderBooks();
+  });
+
+  document.getElementById("favorites-toggle-btn").addEventListener("click", (event) => {
+    state.onlyFavorites = !state.onlyFavorites;
+    event.currentTarget.classList.toggle("is-active", state.onlyFavorites);
+    event.currentTarget.setAttribute("aria-pressed", String(state.onlyFavorites));
+    renderBooks();
+  });
+
+  document.getElementById("book-grid").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const bookId = Number(button.dataset.id);
+    const action = button.dataset.action;
+
+    if (action === "fav") toggleFavorite(bookId);
+    if (action === "read") toggleReadStatus(bookId);
+    if (action === "detail") openDetailModal(bookId);
+  });
+
+  document.getElementById("detail-fav-btn").addEventListener("click", () => {
+    if (state.activeDetailId !== null) toggleFavorite(state.activeDetailId);
+  });
+
+  document.getElementById("detail-read-btn").addEventListener("click", () => {
+    if (state.activeDetailId !== null) toggleReadStatus(state.activeDetailId);
+  });
+
+  document.getElementById("open-add-modal-btn").addEventListener("click", () => {
+    openModal("add-book-modal");
+  });
+
+  document.getElementById("add-book-form").addEventListener("submit", handleAddBookSubmit);
+
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) {
+        closeModal(backdrop.id);
+      }
+    });
   });
 
   document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
