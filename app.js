@@ -101,12 +101,76 @@ const books = [
   }
 ];
 
+const state = {
+  searchQuery: "",
+  selectedCategory: "all",
+  sortBy: "default"
+};
+
+function populateCategories() {
+  const categorySelect = document.getElementById("category-filter");
+  const categories = [...new Set(books.map((book) => book.category))].sort((a, b) =>
+    a.localeCompare(b, "tr-TR")
+  );
+
+  categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categorySelect.appendChild(option);
+  });
+}
+
+function getFilteredAndSortedBooks() {
+  const query = state.searchQuery.trim().toLocaleLowerCase("tr-TR");
+
+  const filtered = books.filter((book) => {
+    const matchesCategory =
+      state.selectedCategory === "all" || book.category === state.selectedCategory;
+
+    if (!matchesCategory) {
+      return false;
+    }
+
+    if (!query) {
+      return true;
+    }
+
+    const titleMatch = book.title.toLocaleLowerCase("tr-TR").includes(query);
+    const authorMatch = book.author.toLocaleLowerCase("tr-TR").includes(query);
+    return titleMatch || authorMatch;
+  });
+
+  const sorted = [...filtered];
+  switch (state.sortBy) {
+    case "rating-desc":
+      sorted.sort((a, b) => b.rating - a.rating);
+      break;
+    case "rating-asc":
+      sorted.sort((a, b) => a.rating - b.rating);
+      break;
+    case "year-desc":
+      sorted.sort((a, b) => b.year - a.year);
+      break;
+    case "year-asc":
+      sorted.sort((a, b) => a.year - b.year);
+      break;
+    case "title-asc":
+      sorted.sort((a, b) => a.title.localeCompare(b.title, "tr-TR"));
+      break;
+    default:
+      break;
+  }
+
+  return sorted;
+}
+
 function renderStats(list) {
   const totalCountEl = document.getElementById("total-count");
   const avgRatingEl = document.getElementById("avg-rating");
   const visibleCountEl = document.getElementById("visible-count");
 
-  totalCountEl.textContent = list.length;
+  totalCountEl.textContent = books.length;
   visibleCountEl.textContent = `${list.length} kitap gösteriliyor`;
 
   if (list.length === 0) {
@@ -141,17 +205,51 @@ function createBookCard(book) {
   return card;
 }
 
-function renderBooks(list) {
+function renderBooks() {
+  const list = getFilteredAndSortedBooks();
   const grid = document.getElementById("book-grid");
-  grid.innerHTML = "";
+  const emptyState = document.getElementById("empty-state");
 
+  grid.innerHTML = "";
   list.forEach((book) => {
     grid.appendChild(createBookCard(book));
   });
 
+  emptyState.classList.toggle("hidden", list.length > 0);
   renderStats(list);
 }
 
+function resetFilters() {
+  state.searchQuery = "";
+  state.selectedCategory = "all";
+  state.sortBy = "default";
+
+  document.getElementById("search-input").value = "";
+  document.getElementById("category-filter").value = "all";
+  document.getElementById("sort-select").value = "default";
+
+  renderBooks();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  renderBooks(books);
+  populateCategories();
+  renderBooks();
+
+  document.getElementById("search-input").addEventListener("input", (event) => {
+    state.searchQuery = event.target.value;
+    renderBooks();
+  });
+
+  document.getElementById("category-filter").addEventListener("change", (event) => {
+    state.selectedCategory = event.target.value;
+    renderBooks();
+  });
+
+  document.getElementById("sort-select").addEventListener("change", (event) => {
+    state.sortBy = event.target.value;
+    renderBooks();
+  });
+
+  document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+  document.getElementById("empty-reset-btn").addEventListener("click", resetFilters);
 });

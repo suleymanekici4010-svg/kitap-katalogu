@@ -28,6 +28,44 @@
   </header>
 
   <main class="container main-content">
+    <section class="toolbar" aria-label="Arama ve Filtreleme Araçları">
+      <div class="search-box">
+        <label for="search-input" class="sr-only">Kitap veya yazar ara</label>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Kitap adı veya yazar ara..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-group">
+        <div class="control-item">
+          <label for="category-filter">Kategori</label>
+          <select id="category-filter" class="select-control">
+            <option value="all">Tüm Kategoriler</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="sort-select">Sıralama</label>
+          <select id="sort-select" class="select-control">
+            <option value="default">Varsayılan</option>
+            <option value="rating-desc">Puan (Yüksekten Düşüğe)</option>
+            <option value="rating-asc">Puan (Düşükten Yükseğe)</option>
+            <option value="year-desc">Yayın Yılı (En Yeni)</option>
+            <option value="year-asc">Yayın Yılı (En Eski)</option>
+            <option value="title-asc">Başlık (A - Z)</option>
+          </select>
+        </div>
+
+        <button type="button" id="reset-filters-btn" class="btn-secondary">
+          Sıfırla
+        </button>
+      </div>
+    </section>
+
     <section class="catalog-section" aria-labelledby="catalog-title">
       <div class="section-header">
         <h2 id="catalog-title">Tüm Kitaplar</h2>
@@ -35,6 +73,13 @@
       </div>
 
       <div id="book-grid" class="book-grid"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p>Arama veya filtre kriterlerinize uygun kitap bulunamadı.</p>
+        <button type="button" id="empty-reset-btn" class="btn-primary">
+          Filtreleri Temizle
+        </button>
+      </div>
     </section>
   </main>
 
