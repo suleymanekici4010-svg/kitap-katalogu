@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitap Kataloğu</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <div>
+        <span class="eyebrow">Kişisel Kütüphane</span>
+        <h1>Kitap Kataloğu</h1>
+        <p class="subtitle">Seçkin kitap koleksiyonunu inceleyin ve okuma listenizi takip edin.</p>
+      </div>
+      <div class="stats-bar" aria-label="Katalog İstatistikleri">
+        <div class="stat-card">
+          <span class="stat-label">Toplam Kitap</span>
+          <strong id="total-count" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Ortalama Puan</span>
+          <strong id="avg-rating" class="stat-value">0.0</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="catalog-section" aria-labelledby="catalog-title">
+      <div class="section-header">
+        <h2 id="catalog-title">Tüm Kitaplar</h2>
+        <span id="visible-count" class="result-badge">0 kitap gösteriliyor</span>
+      </div>
+
+      <div id="book-grid" class="book-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Kitap Kataloğu &copy; 2026</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
