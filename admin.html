@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yönetim Paneli | Kitap Kataloğu</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="sidebar" aria-label="Yönetim Menüsü">
+      <div class="sidebar-brand">
+        <span class="brand-badge">Admin</span>
+        <h1>Kitap Yönetimi</h1>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard-section" class="nav-link active" data-section="dashboard-section">
+          Dashboard
+        </a>
+        <a href="#form-section" class="nav-link" data-section="form-section">
+          Yeni Kitap Ekle
+        </a>
+        <a href="#table-section" class="nav-link" data-section="table-section">
+          Kitap Listesi
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn-back-site">← Ana Siteye Dön</a>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="topbar">
+        <div>
+          <h2>Yönetim Paneli</h2>
+          <p class="topbar-subtitle">Katalog verilerini buradan ekleyebilir, düzenleyebilir ve silebilirsiniz.</p>
+        </div>
+        <a href="index.html" class="btn-secondary-link">Ana Siteyi Görüntüle</a>
+      </header>
+
+      <main class="admin-content">
+        <!-- 1. Dashboard -->
+        <section id="dashboard-section" class="panel-section">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-label">Toplam Kayıt</span>
+              <strong id="admin-total-books" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Ortalama Puan</span>
+              <strong id="admin-avg-rating" class="stat-value">0.0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Kategori Sayısı</span>
+              <strong id="admin-total-categories" class="stat-value">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Toplam Sayfa</span>
+              <strong id="admin-total-pages" class="stat-value">0</strong>
+            </article>
+          </div>
+
+          <div class="card-box">
+            <div class="card-box-header">
+              <h3>Son Eklenen Kayıtlar</h3>
+              <span class="hint-text">En güncel 5 kayıt</span>
+            </div>
+            <ul id="recent-books-list" class="recent-list"></ul>
+          </div>
+        </section>
+
+        <!-- 2. Veri Ekleme / Güncelleme Formu -->
+        <section id="form-section" class="panel-section">
+          <div class="card-box">
+            <div class="card-box-header">
+              <h3 id="form-title">Yeni Kitap Ekle</h3>
+              <span id="edit-mode-badge" class="mode-badge hidden">Düzenleme Modu</span>
+            </div>
+
+            <form id="admin-book-form" class="admin-form" novalidate>
+              <input type="hidden" id="book-id" />
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="book-title">Kitap Adı *</label>
+                  <input type="text" id="book-title" required maxlength="100" placeholder="Örn: Tutunamayanlar" />
+                </div>
+
+                <div class="form-field">
+                  <label for="book-author">Yazar *</label>
+                  <input type="text" id="book-author" required maxlength="80" placeholder="Örn: Oğuz Atay" />
+                </div>
+
+                <div class="form-field">
+                  <label for="book-category">Kategori *</label>
+                  <input type="text" id="book-category" required maxlength="40" placeholder="Örn: Türk Edebiyatı" />
+                </div>
+
+                <div class="form-field">
+                  <label for="book-year">Yayın Yılı *</label>
+                  <input type="number" id="book-year" required min="1400" max="2026" placeholder="2024" />
+                </div>
+
+                <div class="form-field">
+                  <label for="book-pages">Sayfa Sayısı *</label>
+                  <input type="number" id="book-pages" required min="1" max="5000" placeholder="320" />
+                </div>
+
+                <div class="form-field">
+                  <label for="book-rating">Puan (1 - 5) *</label>
+                  <input type="number" id="book-rating" required min="1" max="5" step="0.1" placeholder="4.5" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="book-summary">Kısa Özet *</label>
+                <textarea id="book-summary" rows="3" required maxlength="300" placeholder="Kitap hakkında kısa açıklama..."></textarea>
+              </div>
+
+              <p id="form-error" class="form-error hidden" role="alert"></p>
+
+              <div class="form-actions">
+                <button type="submit" id="submit-btn" class="btn-primary">Kaydı Ekle</button>
+                <button type="button" id="cancel-edit-btn" class="btn-secondary hidden">İptal</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. Veri Listeleme Tablosu -->
+        <section id="table-section" class="panel-section">
+          <div class="card-box">
+            <div class="table-header">
+              <div>
+                <h3>Tüm Kitap Kayıtları</h3>
+                <span id="table-count-label" class="hint-text">0 kayıt</span>
+              </div>
+              <div class="table-search-box">
+                <label for="admin-search" class="sr-only">Tabloda ara</label>
+                <input
+                  type="search"
+                  id="admin-search"
+                  placeholder="ID, kitap adı, yazar veya kategori ara..."
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Kitap Adı</th>
+                    <th>Yazar</th>
+                    <th>Kategori</th>
+                    <th>Yıl</th>
+                    <th>Sayfa</th>
+                    <th>Puan</th>
+                    <th>İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="books-table-body"></tbody>
+              </table>
+            </div>
+
+            <p id="table-empty" class="table-empty hidden">Arama kriterine uygun kayıt bulunamadı.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="admin-toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
