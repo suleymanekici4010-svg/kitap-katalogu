@@ -176,7 +176,43 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
+  <!-- AI Kitap Asistanı Widget -->
+  <button type="button" id="ai-toggle-btn" class="ai-fab" aria-expanded="false" aria-controls="ai-chat-panel">
+    🤖 AI Asistan
+  </button>
+
+  <aside id="ai-chat-panel" class="ai-chat-panel hidden" aria-label="AI Kitap Asistanı">
+    <div class="ai-chat-header">
+      <div>
+        <strong>🤖 AI Kitap Asistanı</strong>
+        <span class="ai-status">Akıllı Öneri &amp; Analiz</span>
+      </div>
+      <button type="button" id="ai-close-btn" class="modal-close" aria-label="Asistanı Kapat">&times;</button>
+    </div>
+
+    <div id="ai-messages" class="ai-messages"></div>
+
+    <div class="ai-quick-chips" aria-label="Hızlı Sorular">
+      <button type="button" class="ai-chip" data-prompt="Bana kitap öner">📚 Kitap Öner</button>
+      <button type="button" class="ai-chip" data-prompt="En yüksek puanlı 3 kitap">⭐ En İyiler</button>
+      <button type="button" class="ai-chip" data-prompt="Kısa bir kitap öner">⚡ Kısa Kitap</button>
+      <button type="button" class="ai-chip" data-prompt="Favorilerime göre öner">❤️ Favori Önerisi</button>
+    </div>
+
+    <form id="ai-chat-form" class="ai-chat-form">
+      <label for="ai-chat-input" class="sr-only">AI asistana soru sor</label>
+      <input
+        type="text"
+        id="ai-chat-input"
+        placeholder="Örn: Distopya öner, 1984 özeti..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-primary ai-send-btn">Gönder</button>
+    </form>
+  </aside>
+
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="ai-assistant.js"></script>
 </body>
 </html>
